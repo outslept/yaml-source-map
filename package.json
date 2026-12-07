@@ -9,6 +9,9 @@
     "typescript",
     "yaml"
   ],
+  "files": [
+    "dist"
+  ],
   "homepage": "https://github.com/outslept/yaml-source-map#readme",
   "bugs": {
     "url": "https://github.com/outslept/yaml-source-map/issues"
@@ -17,19 +20,22 @@
   "author": "outslept",
   "repository": {
     "type": "git",
-    "url": "https://github.com/outslept/yaml-source-map.git"
+    "url": "git+https://github.com/outslept/yaml-source-map.git"
   },
   "type": "module",
   "scripts": {
-    "prebuild": "rm -rf dist",
-    "build": "tsc",
+    "clean": "node --eval \"import('node:fs').then((fs) => fs.rmSync('dist', { recursive: true, force: true }))\"",
+    "build": "pnpm clean && tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:dev": "vitest",
-    "test:ci": "vitest run --reporter=default --coverage",
-    "lint": "oxlint --fix",
-    "lint:ci": "oxlint",
+    "test:cov": "vitest run --coverage",
+    "lint": "oxlint --deny-warnings",
+    "lint:fix": "oxlint --fix",
     "fmt": "oxfmt",
-    "fmt:check": "oxfmt --check"
+    "fmt:check": "oxfmt --check",
+    "verify": "pnpm typecheck && pnpm lint && pnpm fmt:check && pnpm test",
+    "prepublishOnly": "pnpm verify && pnpm build"
   },
   "dependencies": {
     "yaml": "^2.9.1"
